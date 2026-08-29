@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>Login Karyawan | E-Presensi</title>
+    <title>Login | E-Presensi</title>
     <link rel="stylesheet" href="{{ asset('assets/css/theme.css') }}">
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@2.45.0/tabler-icons.min.css">
 </head>
@@ -13,7 +13,7 @@
             <div class="card-body p-6 p-lg-8">
                 <div class="text-center mb-6">
                     <img src="{{ asset('assets/images/brand/logo/logo-icon.svg') }}" alt="E-Presensi" width="44" class="mb-3">
-                    <h2 class="mb-1">Login Karyawan</h2>
+                    <h2 class="mb-1">Login</h2>
                     <p class="text-secondary mb-0">Masuk untuk melakukan absensi.</p>
                 </div>
 

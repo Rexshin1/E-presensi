@@ -108,8 +108,10 @@
                                 <th>Karyawan</th>
                                 <th>Tanggal</th>
                                 <th>Jam Masuk</th>
+                                <th>Jam Keluar</th>
                                 <th>Koordinat GPS</th>
-                                <th>Foto</th>
+                                <th>Foto Masuk</th>
+                                <th>Foto Keluar</th>
                                 <th>Status</th>
                             </tr>
                         </thead>
@@ -137,10 +139,20 @@
                                     <small class="text-muted">{{ \Carbon\Carbon::parse($row->tanggal)->translatedFormat('l') }}</small>
                                 </td>
                                 <td>
-                                    <span class="fw-semibold">
+                                    <span class="fw-semibold text-success">
                                         {{ \Carbon\Carbon::parse($row->jam_masuk)->format('H:i') }}
                                     </span>
                                     <small class="text-muted d-block">WIB</small>
+                                </td>
+                                <td>
+                                    @if($row->jam_keluar)
+                                        <span class="fw-semibold text-warning">
+                                            {{ \Carbon\Carbon::parse($row->jam_keluar)->format('H:i') }}
+                                        </span>
+                                        <small class="text-muted d-block">WIB</small>
+                                    @else
+                                        <span class="badge bg-secondary-subtle text-secondary">Belum Pulang</span>
+                                    @endif
                                 </td>
                                 <td>
                                     <span class="text-secondary small d-block mb-1">
@@ -150,11 +162,20 @@
                                 </td>
                                 <td>
                                     @if($row->foto_masuk)
-                                        <a href="{{ asset('storage/' . $row->foto_masuk) }}" target="_blank" class="btn btn-white btn-sm">
-                                            <i class="ti ti-photo"></i> Lihat
+                                        <a href="{{ asset('storage/' . $row->foto_masuk) }}" target="_blank" class="btn btn-light btn-sm text-primary">
+                                            <i class="ti ti-photo"></i> Masuk
                                         </a>
                                     @else
-                                        <span class="text-muted small">Tidak ada</span>
+                                        <span class="text-muted small">-</span>
+                                    @endif
+                                </td>
+                                <td>
+                                    @if($row->foto_keluar)
+                                        <a href="{{ asset('storage/' . $row->foto_keluar) }}" target="_blank" class="btn btn-light btn-sm text-warning">
+                                            <i class="ti ti-photo"></i> Pulang
+                                        </a>
+                                    @else
+                                        <span class="text-muted small">-</span>
                                     @endif
                                 </td>
                                 <td>

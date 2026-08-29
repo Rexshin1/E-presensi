@@ -75,22 +75,45 @@ class AbsensiController extends Controller
     /**
      * Menampilkan Halaman Form Absensi
      */
+    /**
+     * Menampilkan Halaman Form Absensi
+     */
     public function create()
     {
         $office = $this->getActiveOfficeLocation();
+        $userId = Auth::id() ?? 1;
+
+        $todayAbsensi = Absensi::where('user_id', $userId)
+            ->whereDate('tanggal', Carbon::today())
+            ->first();
 
         return view('absen', [
             'officeLat' => $office['lat'],
             'officeLng' => $office['lng'],
-            'maxRadius' => $office['radius']
+            'maxRadius' => $office['radius'],
+            'todayAbsensi' => $todayAbsensi,
         ]);
     }
 
     /**
-     * Memproses Pengiriman Data Absen Masuk (POST)
+     * Memproses Pengiriman Data Absen Masuk / Absen Pulang (POST)
      */
     public function store(Request $request)
     {
+        $userId = Auth::id() ?? 1;
+        $todayAbsensi = Absensi::where('user_id', $userId)
+            ->whereDate('tanggal', Carbon::today())
+            ->first();
+
+        // 0. Cegah absensi jika sudah lengkap (Masuk & Pulang) hari ini
+        if ($todayAbsensi && $todayAbsensi->jam_keluar) {
+            return back()->withErrors([
+                'error' => 'Anda sudah melakukan Absen Masuk dan Absen Pulang hari ini.'
+            ])->withInput();
+        }
+
+        $isPulang = $todayAbsensi && !$todayAbsensi->jam_keluar;
+
         // 1. Validasi input
         $validator = Validator::make($request->all(), [
             'image' => 'required|string',
@@ -146,37 +169,53 @@ class AbsensiController extends Controller
             return back()->withErrors(['image' => 'Format data gambar tidak valid.'])->withInput();
         }
 
-        // Tentukan nama berkas (menggunakan user ID untuk kemudahan identifikasi)
-        $userId = Auth::id() ?? 1; // Fallback ke ID 1 jika belum login/auth (untuk keperluan uji coba)
-        $fileName = 'absen_masuk_' . $userId . '_' . time() . '.' . $imageType;
+        $now = Carbon::now();
+        $prefix = $isPulang ? 'absen_pulang_' : 'absen_masuk_';
+        $fileName = $prefix . $userId . '_' . time() . '.' . $imageType;
         $filePath = 'absensi/' . $fileName;
 
         // Simpan ke storage local (disk public)
         Storage::disk('public')->put($filePath, $imageData);
 
-        // 5. Tentukan Status Kehadiran (Contoh: Batas keterlambatan jam 08:00 pagi)
-        $now = Carbon::now();
-        $jamMasukLimit = Carbon::today()->setHour(8)->setMinute(0)->setSecond(0);
-        $status = ($now->greaterThan($jamMasukLimit)) ? 'terlambat' : 'hadir';
+        if ($isPulang) {
+            // Update record hari ini untuk Absen Pulang
+            $todayAbsensi->update([
+                'jam_keluar' => $now->toTimeString(),
+                'foto_keluar' => $filePath,
+            ]);
 
-        // 6. Simpan Record ke Database MySQL
-        Absensi::create([
-            'user_id' => $userId,
-            'tanggal' => $now->toDateString(),
-            'jam_masuk' => $now->toTimeString(),
-            'latitude' => $userLat,
-            'longitude' => $userLng,
-            'foto_masuk' => $filePath,
-            'status' => $status,
-        ]);
+            return back()->with([
+                'success' => sprintf(
+                    'Absen pulang berhasil disimpan jam %s! Jarak Anda: %.2f meter dari kantor.',
+                    $now->format('H:i:s'),
+                    $distance
+                )
+            ]);
+        } else {
+            // Tentukan Status Kehadiran (Contoh: Batas keterlambatan jam 08:00 pagi)
+            $jamMasukLimit = Carbon::today()->setHour(8)->setMinute(0)->setSecond(0);
+            $status = ($now->greaterThan($jamMasukLimit)) ? 'terlambat' : 'hadir';
 
-        return back()->with([
-            'success' => sprintf(
-                'Absen masuk berhasil disimpan! Status: %s. Jarak Anda: %.2f meter dari kantor.',
-                ucfirst($status),
-                $distance
-            )
-        ]);
+            // Simpan Record Absen Masuk ke Database MySQL
+            Absensi::create([
+                'user_id' => $userId,
+                'tanggal' => $now->toDateString(),
+                'jam_masuk' => $now->toTimeString(),
+                'latitude' => $userLat,
+                'longitude' => $userLng,
+                'foto_masuk' => $filePath,
+                'status' => $status,
+            ]);
+
+            return back()->with([
+                'success' => sprintf(
+                    'Absen masuk berhasil disimpan jam %s! Status: %s. Jarak Anda: %.2f meter dari kantor.',
+                    $now->format('H:i:s'),
+                    ucfirst($status),
+                    $distance
+                )
+            ]);
+        }
     }
 
     /**

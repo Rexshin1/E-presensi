@@ -297,59 +297,114 @@
                 </div>
             @endif
 
-            <!-- Kamera -->
-            <div class="mb-3">
-                <div class="camera-label">
-                    <span class="cam-title"><i class="bi bi-camera me-1"></i>Kamera Depan</span>
-                    <span id="camera-status" class="status-pill pill-danger">
-                        <i class="bi bi-camera-video-off-fill"></i> Nonaktif
-                    </span>
-                </div>
-                <div class="webcam-container">
-                    <video id="webcam" autoplay playsinline muted></video>
-                    <img id="photo-preview" alt="Preview Foto Absen">
-                    <div class="webcam-overlay" id="camera-overlay"></div>
+            @php
+                $hasMasuk = isset($todayAbsensi) && $todayAbsensi && $todayAbsensi->jam_masuk;
+                $hasPulang = isset($todayAbsensi) && $todayAbsensi && $todayAbsensi->jam_keluar;
+            @endphp
+
+            <!-- Status Presensi Hari Ini -->
+            <div class="p-3 mb-3 border rounded-3 bg-light">
+                <div class="d-flex align-items-center justify-content-between">
+                    <div>
+                        <span class="small text-muted d-block fw-semibold">Status Presensi Hari Ini</span>
+                        @if(!$hasMasuk)
+                            <span class="badge bg-warning text-dark mt-1"><i class="bi bi-clock me-1"></i>Belum Absen Masuk</span>
+                        @elseif($hasMasuk && !$hasPulang)
+                            <span class="badge bg-success mt-1"><i class="bi bi-check-circle me-1"></i>Sudah Absen Masuk ({{ \Carbon\Carbon::parse($todayAbsensi->jam_masuk)->format('H:i') }})</span>
+                        @else
+                            <span class="badge bg-primary mt-1"><i class="bi bi-check-all me-1"></i>Selesai (Masuk: {{ \Carbon\Carbon::parse($todayAbsensi->jam_masuk)->format('H:i') }} | Pulang: {{ \Carbon\Carbon::parse($todayAbsensi->jam_keluar)->format('H:i') }})</span>
+                        @endif
+                    </div>
+                    <div class="text-end">
+                        <span class="small text-muted d-block fw-bold">{{ now()->locale('id')->isoFormat('D MMM Y') }}</span>
+                    </div>
                 </div>
             </div>
 
-            <!-- GPS -->
-            <div class="gps-card mb-3">
-                <div class="gps-header">
-                    <span class="label"><i class="bi bi-geo me-1"></i>Lokasi GPS</span>
-                    <span id="gps-badge" class="status-pill pill-loading">
-                        <span class="spinner-grow spinner-grow-sm" role="status"></span>
-                        Mencari...
-                    </span>
-                </div>
-                <div class="gps-coords">
-                    <div class="coord-box">
-                        <div class="coord-label">Latitude</div>
-                        <div class="coord-value" id="display-lat">—</div>
+            @if($hasPulang)
+                <!-- Kartu Ringkasan Jika Sudah Selesai Presensi -->
+                <div class="card p-3 border-0 bg-success-subtle mb-3 text-success-emphasis rounded-3">
+                    <h6 class="fw-bold mb-3"><i class="bi bi-patch-check-fill me-1"></i> Ringkasan Presensi Hari Ini</h6>
+                    <div class="row g-2 text-center">
+                        <div class="col-6">
+                            <div class="p-2 bg-white rounded border">
+                                <span class="small text-muted d-block mb-1">Jam Masuk</span>
+                                <strong class="fs-6 text-dark d-block mb-2">{{ \Carbon\Carbon::parse($todayAbsensi->jam_masuk)->format('H:i:s') }} WIB</strong>
+                                @if($todayAbsensi->foto_masuk)
+                                    <img src="{{ asset('storage/' . $todayAbsensi->foto_masuk) }}" class="img-fluid rounded border" style="max-height: 100px; object-fit: cover;" alt="Foto Masuk">
+                                @endif
+                            </div>
+                        </div>
+                        <div class="col-6">
+                            <div class="p-2 bg-white rounded border">
+                                <span class="small text-muted d-block mb-1">Jam Pulang</span>
+                                <strong class="fs-6 text-dark d-block mb-2">{{ \Carbon\Carbon::parse($todayAbsensi->jam_keluar)->format('H:i:s') }} WIB</strong>
+                                @if($todayAbsensi->foto_keluar)
+                                    <img src="{{ asset('storage/' . $todayAbsensi->foto_keluar) }}" class="img-fluid rounded border" style="max-height: 100px; object-fit: cover;" alt="Foto Keluar">
+                                @endif
+                            </div>
+                        </div>
                     </div>
-                    <div class="coord-box">
-                        <div class="coord-label">Longitude</div>
-                        <div class="coord-value" id="display-lng">—</div>
+                </div>
+            @else
+                <!-- Kamera -->
+                <div class="mb-3">
+                    <div class="camera-label">
+                        <span class="cam-title"><i class="bi bi-camera me-1"></i>Kamera Depan</span>
+                        <span id="camera-status" class="status-pill pill-danger">
+                            <i class="bi bi-camera-video-off-fill"></i> Nonaktif
+                        </span>
+                    </div>
+                    <div class="webcam-container">
+                        <video id="webcam" autoplay playsinline muted></video>
+                        <img id="photo-preview" alt="Preview Foto Absen">
+                        <div class="webcam-overlay" id="camera-overlay"></div>
                     </div>
                 </div>
-                <p class="accuracy-note" id="gps-accuracy-info"></p>
-            </div>
 
-            <!-- Form -->
-            <form action="{{ route('absen.store') }}" method="POST" id="form-absensi">
-                @csrf
-                <input type="hidden" name="image"     id="input-image">
-                <input type="hidden" name="latitude"  id="input-latitude">
-                <input type="hidden" name="longitude" id="input-longitude">
-
-                <div class="d-grid gap-2">
-                    <button type="button" class="btn-retake d-none" id="btn-retake">
-                        <i class="bi bi-camera-rotate-fill me-1"></i> Ulangi Foto
-                    </button>
-                    <button type="submit" class="btn-absen" id="btn-submit" disabled>
-                        <i class="bi bi-camera-fill"></i> Ambil Foto &amp; Absen
-                    </button>
+                <!-- GPS -->
+                <div class="gps-card mb-3">
+                    <div class="gps-header">
+                        <span class="label"><i class="bi bi-geo me-1"></i>Lokasi GPS</span>
+                        <span id="gps-badge" class="status-pill pill-loading">
+                            <span class="spinner-grow spinner-grow-sm" role="status"></span>
+                            Mencari...
+                        </span>
+                    </div>
+                    <div class="gps-coords">
+                        <div class="coord-box">
+                            <div class="coord-label">Latitude</div>
+                            <div class="coord-value" id="display-lat">—</div>
+                        </div>
+                        <div class="coord-box">
+                            <div class="coord-label">Longitude</div>
+                            <div class="coord-value" id="display-lng">—</div>
+                        </div>
+                    </div>
+                    <p class="accuracy-note" id="gps-accuracy-info"></p>
                 </div>
-            </form>
+
+                <!-- Form -->
+                <form action="{{ route('absen.store') }}" method="POST" id="form-absensi">
+                    @csrf
+                    <input type="hidden" name="image"     id="input-image">
+                    <input type="hidden" name="latitude"  id="input-latitude">
+                    <input type="hidden" name="longitude" id="input-longitude">
+
+                    <div class="d-grid gap-2">
+                        <button type="button" class="btn-retake d-none" id="btn-retake">
+                            <i class="bi bi-camera-rotate-fill me-1"></i> Ulangi Foto
+                        </button>
+                        <button type="submit" class="btn-absen {{ $hasMasuk ? 'bg-warning text-dark' : '' }}" id="btn-submit" disabled>
+                            @if($hasMasuk)
+                                <i class="bi bi-box-arrow-right"></i> Ambil Foto &amp; Absen Pulang
+                            @else
+                                <i class="bi bi-camera-fill"></i> Ambil Foto &amp; Absen Masuk
+                            @endif
+                        </button>
+                    </div>
+                </form>
+            @endif
 
         </div>
     </div>
@@ -380,8 +435,12 @@
     let locationAcquired = false;
     let isCaptured       = false;
 
+    const isPulangMode   = @json($hasMasuk && !$hasPulang);
+    const isCompleted    = @json($hasPulang);
+
     /* ─── KAMERA ─── */
     async function startCamera() {
+        if (!video) return;
         try {
             const stream = await navigator.mediaDevices.getUserMedia({
                 video: { facingMode: 'user', width: { ideal: 640 }, height: { ideal: 480 } },
@@ -402,6 +461,7 @@
 
     /* ─── GPS ─── */
     function startGPS() {
+        if (!gpsBadge) return;
         if (!navigator.geolocation) {
             gpsBadge.className = 'status-pill pill-danger';
             gpsBadge.innerHTML = '<i class="bi bi-x-circle-fill"></i> Tidak Didukung';
@@ -410,11 +470,11 @@
         navigator.geolocation.watchPosition(
             pos => {
                 const { latitude: lat, longitude: lng, accuracy: acc } = pos.coords;
-                inputLat.value    = lat;
-                inputLng.value    = lng;
-                displayLat.textContent = lat.toFixed(6);
-                displayLng.textContent = lng.toFixed(6);
-                gpsAccuracy.textContent = `Akurasi: ±${acc.toFixed(1)} meter`;
+                if (inputLat) inputLat.value = lat;
+                if (inputLng) inputLng.value = lng;
+                if (displayLat) displayLat.textContent = lat.toFixed(6);
+                if (displayLng) displayLng.textContent = lng.toFixed(6);
+                if (gpsAccuracy) gpsAccuracy.textContent = `Akurasi: ±${acc.toFixed(1)} meter`;
                 gpsBadge.className = 'status-pill pill-success';
                 gpsBadge.innerHTML = '<i class="bi bi-geo-alt-fill"></i> Terkunci';
                 locationAcquired = true;
@@ -433,12 +493,23 @@
 
     /* ─── TOMBOL STATE ─── */
     function checkReady() {
+        if (!btnSubmit) return;
+        if (isCompleted) {
+            btnSubmit.disabled = true;
+            btnSubmit.innerHTML = '<i class="bi bi-check-all"></i> Presensi Hari Ini Selesai';
+            return;
+        }
+
         if (isCaptured) {
             btnSubmit.disabled = false;
-            btnSubmit.innerHTML = '<i class="bi bi-send-check-fill"></i> Kirim Absensi Sekarang';
+            btnSubmit.innerHTML = isPulangMode
+                ? '<i class="bi bi-send-check-fill"></i> Kirim Absen Pulang Sekarang'
+                : '<i class="bi bi-send-check-fill"></i> Kirim Absen Masuk Sekarang';
         } else if (cameraActive && locationAcquired) {
             btnSubmit.disabled = false;
-            btnSubmit.innerHTML = '<i class="bi bi-camera-fill"></i> Ambil Foto &amp; Absen';
+            btnSubmit.innerHTML = isPulangMode
+                ? '<i class="bi bi-box-arrow-right"></i> Ambil Foto &amp; Absen Pulang'
+                : '<i class="bi bi-camera-fill"></i> Ambil Foto &amp; Absen Masuk';
         } else {
             btnSubmit.disabled = true;
         }

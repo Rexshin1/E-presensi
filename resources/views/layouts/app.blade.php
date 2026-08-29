@@ -58,11 +58,13 @@
           <a class="nav-link {{ request()->routeIs('admin.dashboard') ? 'active' : '' }}" href="{{ route('admin.dashboard') }}">
             <span class="nav-icon">
               <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none"
-                stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
-                <path stroke="none" d="M0 0h24v24H0z" fill="none"/>
-                <path d="M5 12l-2 0l9 -9l9 9l-2 0"/>
-                <path d="M5 12v7a2 2 0 0 0 2 2h10a2 2 0 0 0 2 -2v-7"/>
-                <path d="M9 21v-6a2 2 0 0 1 2 -2h2a2 2 0 0 1 2 2v6"/>
+                stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"
+                class="icon icon-tabler icons-tabler-outline icon-tabler-layout-dashboard">
+                <path stroke="none" d="M0 0h24v24H0z" fill="none" />
+                <path d="M4 4h6v8h-6z" />
+                <path d="M4 16h6v4h-6z" />
+                <path d="M14 12h6v8h-6z" />
+                <path d="M14 4h6v4h-6z" />
               </svg>
             </span>
             <span class="text">Dashboard</span>
@@ -74,9 +76,21 @@
           <hr class="mx-5 nav-line mb-1" />
         </li>
 
+        <!-- Rekap Absensi -->
         <li class="nav-item">
           <a class="nav-link {{ request()->routeIs('admin.absensi.*') ? 'active' : '' }}" href="{{ route('admin.absensi.index') }}">
-            <span class="nav-icon"><i class="ti ti-calendar-check"></i></span>
+            <span class="nav-icon">
+              <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none"
+                stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"
+                class="icon icon-tabler icons-tabler-outline icon-tabler-calendar-check">
+                <path stroke="none" d="M0 0h24v24H0z" fill="none" />
+                <path d="M11.5 21h-5.5a2 2 0 0 1 -2 -2v-12a2 2 0 0 1 2 -2h12a2 2 0 0 1 2 2v6" />
+                <path d="M16 3v4" />
+                <path d="M8 3v4" />
+                <path d="M4 11h16" />
+                <path d="M15 19l2 2l4 -4" />
+              </svg>
+            </span>
             <span class="text">Rekap Absensi</span>
           </a>
         </li>
@@ -89,21 +103,55 @@
         <!-- Karyawan -->
         <li class="nav-item">
           <a class="nav-link {{ request()->routeIs('admin.karyawan.*') ? 'active' : '' }}" href="{{ route('admin.karyawan.index') }}">
-            <span class="nav-icon"><i class="ti ti-users"></i></span>
+            <span class="nav-icon">
+              <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none"
+                stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"
+                class="icon icon-tabler icons-tabler-outline icon-tabler-users">
+                <path stroke="none" d="M0 0h24v24H0z" fill="none" />
+                <path d="M9 7a4 4 0 1 0 8 0a4 4 0 0 0 -8 0" />
+                <path d="M3 21v-2a4 4 0 0 1 4 -4h4a4 4 0 0 1 4 4v2" />
+                <path d="M16 3.13a4 4 0 0 1 0 7.75" />
+                <path d="M21 21v-2a4 4 0 0 1 -3 -3.85" />
+              </svg>
+            </span>
             <span class="text">Karyawan</span>
           </a>
         </li>
 
+        <!-- Departemen -->
         <li class="nav-item">
           <a class="nav-link {{ request()->routeIs('admin.departemen.*') ? 'active' : '' }}" href="{{ route('admin.departemen.index') }}">
-            <span class="nav-icon"><i class="ti ti-building"></i></span>
+            <span class="nav-icon">
+              <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none"
+                stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"
+                class="icon icon-tabler icons-tabler-outline icon-tabler-building">
+                <path stroke="none" d="M0 0h24v24H0z" fill="none" />
+                <path d="M3 21l18 0" />
+                <path d="M9 8l1 0" />
+                <path d="M9 12l1 0" />
+                <path d="M9 16l1 0" />
+                <path d="M14 8l1 0" />
+                <path d="M14 12l1 0" />
+                <path d="M14 16l1 0" />
+                <path d="M5 21v-16a2 2 0 0 1 2 -2h10a2 2 0 0 1 2 2v16" />
+              </svg>
+            </span>
             <span class="text">Departemen</span>
           </a>
         </li>
 
+        <!-- Lokasi Kantor -->
         <li class="nav-item">
           <a class="nav-link {{ request()->routeIs('admin.lokasi-kantor.*') ? 'active' : '' }}" href="{{ route('admin.lokasi-kantor.index') }}">
-            <span class="nav-icon"><i class="ti ti-map-pin"></i></span>
+            <span class="nav-icon">
+              <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none"
+                stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"
+                class="icon icon-tabler icons-tabler-outline icon-tabler-map-pin">
+                <path stroke="none" d="M0 0h24v24H0z" fill="none" />
+                <path d="M9 11a3 3 0 1 0 6 0a3 3 0 0 0 -6 0" />
+                <path d="M17.657 16.657l-4.243 4.243a2 2 0 0 1 -2.827 0l-4.244 -4.243a8 8 0 1 1 11.314 0z" />
+              </svg>
+            </span>
             <span class="text">Lokasi Kantor</span>
           </a>
         </li>
@@ -118,19 +166,29 @@
           <a class="nav-link" href="{{ route('absen.create') }}" target="_blank">
             <span class="nav-icon">
               <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none"
-                stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
-                <path stroke="none" d="M0 0h24v24H0z" fill="none"/>
-                <path d="M12 12m-9 0a9 9 0 1 0 18 0a9 9 0 1 0 -18 0"/>
-                <path d="M12 12m-5 0a5 5 0 1 0 10 0a5 5 0 1 0 -10 0"/>
-                <path d="M12 12m-1 0a1 1 0 1 0 2 0a1 1 0 1 0 -2 0"/>
-                <path d="M12 2v2"/>
-                <path d="M12 20v2"/>
-                <path d="M20 12h2"/>
-                <path d="M2 12h2"/>
+                stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"
+                class="icon icon-tabler icons-tabler-outline icon-tabler-external-link">
+                <path stroke="none" d="M0 0h24v24H0z" fill="none" />
+                <path d="M12 6h-6a2 2 0 0 0 -2 2v10a2 2 0 0 0 2 2h10a2 2 0 0 0 2 -2v-6" />
+                <path d="M11 13l9 -9" />
+                <path d="M15 4h5v5" />
               </svg>
             </span>
             <span class="text">Form Absensi <i class="ti ti-external-link ms-1" style="font-size:0.7rem;"></i></span>
           </a>
+        </li>
+
+        <!-- Bottom User Card (Original Dasher UI Component) -->
+        <li>
+          <div class="text-center py-5 upgrade-ui">
+            <div>
+              <img src="{{ asset('assets/images/avatar/avatar-1.jpg') }}" alt="user" class="avatar avatar-md rounded-circle">
+              <div class="my-3">
+                <h5 class="mb-1 fs-6 fw-bold">{{ auth()->user()?->name ?? 'Admin' }}</h5>
+                <span class="text-secondary small d-block text-truncate px-2">{{ auth()->user()?->email ?? 'Administrator' }}</span>
+              </div>
+            </div>
+          </div>
         </li>
       </ul>
     </div>
